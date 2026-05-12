@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Messages -->
+{% if messages %}
+<div class="container mt-3">
+{% for msg in messages %}
+<div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show">
+  {{ msg }}<button type="button" class="close" data-dismiss="alert">&times;</button>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<!-- Banner -->
+<div class="banner" id="banner">
+    <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
+        <div class="carousel-inner banner-slider-inner text-center">
+            <div class="carousel-item banner-max-height active item-bg">
+                <img class="d-block w-100 h-100" src="{% static 'img/car-1.jpg' %}" alt="banner">
+                <div class="carousel-content container banner-info-2 bi-2 text-left">
+                    <h3>Find Your Dream Car</h3>
+                    <h5>Browse thousands of verified listings — new, used & certified pre-owned.</h5>
+                    <a href="{% url 'car_list' %}" class="btn btn-lg btn-theme">Browse Cars</a>
+                </div>
+            </div>
+            <div class="carousel-item banner-max-height item-bg">
+                <img class="d-block w-100 h-100" src="{% static 'img/car-2.jpg' %}" alt="banner">
+                <div class="carousel-content container banner-info-2 bi-2 text-left">
+                    <h3>Explore Latest Models</h3>
+                    <h5>From luxury sedans to rugged SUVs — find your perfect match.</h5>
+                    <a href="{% url 'car_list' %}" class="btn btn-lg btn-theme">View All</a>
+                </div>
+            </div>
+            <div class="carousel-item banner-max-height item-bg">
+                <img class="d-block w-100 h-100" src="{% static 'img/car-3.jpg' %}" alt="banner">
+                <div class="carousel-content container banner-info-2 bi-2 text-left">
+                    <h3>Book a Test Drive</h3>
+                    <h5>Experience the car before you buy — schedule instantly online.</h5>
+                    <a href="{% url 'car_list' %}" class="btn btn-lg btn-theme">Get Started</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-box-4 sb-8">
+            <form action="{% url 'car_list' %}" method="GET">
+                <div class="form-group">
+                    <input type="text" name="keyword" placeholder="Search by name or model" class="form-control">
+                </div>
+                <div class="form-group">
+                    <select class="form-control search-fields" name="brand">
+                        <option value="">Brand</option>
+                        {% for val, label in form.fields.brand.choices %}
+                        {% if val %}<option value="{{ val }}">{{ label }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select class="form-control search-fields" name="car_type">
+                        <option value="">Type</option>
+                        {% for val, label in form.fields.car_type.choices %}
+                        {% if val %}<option value="{{ val }}">{{ label }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select class="form-control search-fields" name="condition">
+                        <option value="">Condition</option>
+                        <option value="New">New</option>
+                        <option value="Used">Used</option>
+                        <option value="Certified Pre-Owned">Certified Pre-Owned</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="number" name="min_price" placeholder="Min Price (₹)" class="form-control">
+                </div>
+                <div class="form-group">
+                    <input type="number" name="max_price" placeholder="Max Price (₹)" class="form-control">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-block button-theme btn-md">
+                        <i class="fa fa-search"></i> Search Cars
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <a class="carousel-control-prev none-580" href="#carouselExampleIndicators" role="button" data-slide="prev">
+            <i class="fa fa-angle-left"></i>
+        </a>
+        <a class="carousel-control-next none-580" href="#carouselExampleIndicators" role="button" data-slide="next">
+            <i class="fa fa-angle-right"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="py-4" style="background:#c8222a;">
+    <div class="container">
+        <div class="row text-white text-center">
+            <div class="col-md-3 col-6 mb-3 mb-md-0">
+                <h3 class="font-weight-bold mb-0">500+</h3><small>Cars Available</small>
+            </div>
+            <div class="col-md-3 col-6 mb-3 mb-md-0">
+                <h3 class="font-weight-bold mb-0">200+</h3><small>Happy Customers</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="font-weight-bold mb-0">50+</h3><small>Brands</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="font-weight-bold mb-0">10+</h3><small>Years Experience</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Cars -->
+{% if featured_cars %}
+<div class="content-area-5">
+    <div class="container">
+        <div class="main-title text-center">
+            <h1>Featured <span>Cars</span></h1>
+            <p>Hand-picked premium listings just for you</p>
+        </div>
+        <div class="row">
+            {% for car in featured_cars %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="car-box-2 h-100">
+                    {% if car.featured_image %}
+                    <div class="car-thumbnail" style="height:200px;overflow:hidden;">
+                        <img src="{{ car.featured_image.url }}" alt="{{ car.title }}" class="w-100 h-100" style="object-fit:cover;">
+                    </div>
+                    {% else %}
+                    <div class="car-thumbnail bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+                        <i class="fa fa-car fa-4x text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div class="detail-box p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="mb-1"><a href="{% url 'car_detail' car.pk %}">{{ car.title }}</a></h6>
+                            <span class="badge badge-warning">Featured</span>
+                        </div>
+                        <p class="text-muted small mb-2">{{ car.brand }} · {{ car.year }} · {{ car.car_type }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="text-theme mb-0">₹{{ car.price|floatformat:0 }}</h5>
+                            <a href="{% url 'car_detail' car.pk %}" class="btn btn-sm button-theme">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'car_list' %}" class="btn button-theme">View All Cars &rarr;</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Cars -->
+{% if recent_cars %}
+<div class="content-area-5" style="background:#f8f9fa;">
+    <div class="container">
+        <div class="main-title text-center">
+            <h1>Recent <span>Listings</span></h1>
+            <p>Freshly added — be the first to grab them</p>
+        </div>
+        <div class="row">
+            {% for car in recent_cars %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="car-box-2 h-100 shadow-sm">
+                    {% if car.featured_image %}
+                    <div style="height:160px;overflow:hidden;">
+                        <img src="{{ car.featured_image.url }}" alt="{{ car.title }}" class="w-100 h-100" style="object-fit:cover;">
+                    </div>
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height:160px;">
+                        <i class="fa fa-car fa-3x text-muted"></i>
+                    </div>
+                    {% endif %}
+                    <div class="p-3">
+                        <small class="text-muted">{{ car.condition }}</small>
+                        <h6><a href="{% url 'car_detail' car.pk %}" class="text-dark">{{ car.title }}</a></h6>
+                        <p class="text-theme font-weight-bold mb-1">₹{{ car.price|floatformat:0 }}</p>
+                        <small class="text-muted"><i class="fa fa-tachometer"></i> {{ car.mileage }} km &nbsp;
+                        <i class="fa fa-map-marker"></i> {{ car.location|default:"N/A" }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Why Choose Us -->
+<div class="content-area-5">
+    <div class="container">
+        <div class="main-title text-center">
+            <h1>Why Choose <span>CarZone</span></h1>
+        </div>
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="p-4 border rounded h-100">
+                    <i class="fa fa-shield fa-3x text-theme mb-3"></i>
+                    <h5>Verified Listings</h5>
+                    <p class="text-muted">Every car is verified by our team before listing.</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="p-4 border rounded h-100">
+                    <i class="fa fa-car fa-3x text-theme mb-3"></i>
+                    <h5>Test Drive Booking</h5>
+                    <p class="text-muted">Book a test drive online at your convenience.</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="p-4 border rounded h-100">
+                    <i class="fa fa-star fa-3x text-theme mb-3"></i>
+                    <h5>Genuine Reviews</h5>
+                    <p class="text-muted">Real ratings from real buyers — no fake reviews.</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="p-4 border rounded h-100">
+                    <i class="fa fa-heart fa-3x text-theme mb-3"></i>
+                    <h5>Save Wishlist</h5>
+                    <p class="text-muted">Save your favourite cars and compare later.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

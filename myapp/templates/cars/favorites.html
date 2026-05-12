@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="sub-banner overview-bgi"><div class="container breadcrumb-area"><div class="breadcrumb-areas"><h1>My Wishlist</h1><ul class="breadcrumbs"><li><a href="{% url 'home' %}">Home</a></li><li class="active">Wishlist</li></ul></div></div></div>
+<div class="content-area-5"><div class="container">
+{% if messages %}{% for msg in messages %}<div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show">{{ msg }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>{% endfor %}{% endif %}
+{% if favorites %}
+<h4 class="mb-4"><i class="fa fa-heart text-danger"></i> Saved Cars ({{ favorites|length }})</h4>
+<div class="row">
+{% for fav in favorites %}
+<div class="col-md-6 col-lg-4 mb-4">
+<div class="h-100 shadow-sm border rounded position-relative" style="overflow:hidden;">
+<a href="{% url 'car_detail' fav.car.pk %}">
+{% if fav.car.featured_image %}<img src="{{ fav.car.featured_image.url }}" alt="{{ fav.car.title }}" style="width:100%;height:180px;object-fit:cover;">
+{% else %}<div class="bg-light d-flex align-items-center justify-content-center" style="height:180px;"><i class="fa fa-car fa-4x text-muted"></i></div>{% endif %}
+</a>
+<div class="p-3">
+<h6><a href="{% url 'car_detail' fav.car.pk %}" class="text-dark">{{ fav.car.title }}</a></h6>
+<p class="text-muted small">{{ fav.car.brand }} · {{ fav.car.year }} · {{ fav.car.car_type }}</p>
+<h5 style="color:#c8222a;">₹{{ fav.car.price|floatformat:0 }}</h5>
+<div class="d-flex justify-content-between">
+<a href="{% url 'car_detail' fav.car.pk %}" class="btn btn-sm button-theme">View</a>
+<a href="{% url 'toggle_favorite' fav.car.pk %}" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i> Remove</a>
+</div>
+</div></div></div>
+{% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5"><i class="fa fa-heart-o fa-5x text-muted mb-3 d-block"></i><h4 class="text-muted">Your wishlist is empty</h4><p>Browse cars and click the heart icon to save them.</p><a href="{% url 'car_list' %}" class="btn button-theme">Browse Cars</a></div>
+{% endif %}
+</div></div>
+{% endblock %}

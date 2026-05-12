@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% if messages %}
+<div class="container mt-3">{% for msg in messages %}<div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show">{{ msg }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>{% endfor %}</div>
+{% endif %}
+<div class="sub-banner overview-bgi"><div class="container breadcrumb-area"><div class="breadcrumb-areas"><h1>Browse Cars</h1><ul class="breadcrumbs"><li><a href="{% url 'home' %}">Home</a></li><li class="active">Cars ({{ total }})</li></ul></div></div></div>
+<div class="content-area-5"><div class="container"><div class="row">
+<!-- Sidebar -->
+<div class="col-lg-3 mb-4">
+<div class="card shadow-sm"><div class="card-header" style="background:#c8222a;color:#fff;"><i class="fa fa-filter"></i> Filter Cars</div>
+<div class="card-body p-3">
+<form method="GET" action="{% url 'car_list' %}">
+<div class="form-group"><label class="small font-weight-bold">Keyword</label><input type="text" name="keyword" class="form-control form-control-sm" placeholder="Search..." value="{{ request.GET.keyword }}"></div>
+<div class="form-group"><label class="small font-weight-bold">Brand</label><select name="brand" class="form-control form-control-sm"><option value="">All Brands</option>{% for v,l in form.fields.brand.choices %}{% if v %}<option value="{{ v }}" {% if request.GET.brand == v %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select></div>
+<div class="form-group"><label class="small font-weight-bold">Type</label><select name="car_type" class="form-control form-control-sm"><option value="">All Types</option>{% for v,l in form.fields.car_type.choices %}{% if v %}<option value="{{ v }}" {% if request.GET.car_type == v %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select></div>
+<div class="form-group"><label class="small font-weight-bold">Condition</label><select name="condition" class="form-control form-control-sm"><option value="">Any</option><option value="New" {% if request.GET.condition == "New" %}selected{% endif %}>New</option><option value="Used" {% if request.GET.condition == "Used" %}selected{% endif %}>Used</option><option value="Certified Pre-Owned" {% if request.GET.condition == "Certified Pre-Owned" %}selected{% endif %}>Certified Pre-Owned</option></select></div>
+<div class="form-group"><label class="small font-weight-bold">Fuel</label><select name="fuel_type" class="form-control form-control-sm"><option value="">Any</option>{% for v,l in form.fields.fuel_type.choices %}{% if v %}<option value="{{ v }}" {% if request.GET.fuel_type == v %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select></div>
+<div class="form-group"><label class="small font-weight-bold">Transmission</label><select name="transmission" class="form-control form-control-sm"><option value="">Any</option>{% for v,l in form.fields.transmission.choices %}{% if v %}<option value="{{ v }}" {% if request.GET.transmission == v %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select></div>
+<div class="row"><div class="col-6"><div class="form-group"><label class="small font-weight-bold">Min ₹</label><input type="number" name="min_price" class="form-control form-control-sm" value="{{ request.GET.min_price }}"></div></div><div class="col-6"><div class="form-group"><label class="small font-weight-bold">Max ₹</label><input type="number" name="max_price" class="form-control form-control-sm" value="{{ request.GET.max_price }}"></div></div></div>
+<div class="row"><div class="col-6"><div class="form-group"><label class="small font-weight-bold">From</label><input type="number" name="min_year" class="form-control form-control-sm" placeholder="Year" value="{{ request.GET.min_year }}"></div></div><div class="col-6"><div class="form-group"><label class="small font-weight-bold">To</label><input type="number" name="max_year" class="form-control form-control-sm" placeholder="Year" value="{{ request.GET.max_year }}"></div></div></div>
+<div class="form-group"><label class="small font-weight-bold">Location</label><input type="text" name="location" class="form-control form-control-sm" placeholder="City..." value="{{ request.GET.location }}"></div>
+<button type="submit" class="btn btn-block button-theme btn-sm"><i class="fa fa-search"></i> Search</button>
+<a href="{% url 'car_list' %}" class="btn btn-block btn-outline-secondary btn-sm mt-2">Clear</a>
+</form></div></div></div>
+
+<!-- Cars -->
+<div class="col-lg-9">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<p class="mb-0 text-muted"><strong>{{ total }}</strong> cars found</p>
+<form method="GET" class="form-inline">{% for key,value in request.GET.items %}{% if key != 'sort' and key != 'page' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}<select name="sort" class="form-control form-control-sm" onchange="this.form.submit()"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option><option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price ↑</option><option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price ↓</option><option value="year_desc" {% if sort == 'year_desc' %}selected{% endif %}>Year ↓</option></select></form>
+</div>
+{% if cars %}
+<div class="row">
+{% for car in cars %}
+<div class="col-md-6 col-lg-4 mb-4">
+<div class="h-100 shadow-sm border rounded position-relative" style="overflow:hidden;">
+{% if user.is_authenticated %}
+<button class="btn btn-sm position-absolute" style="top:8px;right:8px;z-index:10;background:rgba(255,255,255,.9);border-radius:50%;width:34px;height:34px;padding:0;" onclick="toggleFav({{ car.pk }},this)">
+<i class="fa fa-heart {% if car.pk in favorite_ids %}text-danger{% else %}text-muted{% endif %}"></i></button>
+{% endif %}
+<a href="{% url 'car_detail' car.pk %}">
+{% if car.featured_image %}<img src="{{ car.featured_image.url }}" alt="{{ car.title }}" style="width:100%;height:175px;object-fit:cover;">
+{% else %}<div class="bg-light d-flex align-items-center justify-content-center" style="height:175px;"><i class="fa fa-car fa-4x text-muted"></i></div>{% endif %}
+</a>
+<div class="p-3">
+<div class="mb-1"><span class="badge badge-{% if car.condition == 'New' %}success{% else %}secondary{% endif %}">{{ car.condition }}</span>{% if car.is_featured %} <span class="badge badge-warning">Featured</span>{% endif %}</div>
+<h6 class="mb-1"><a href="{% url 'car_detail' car.pk %}" class="text-dark">{{ car.title }}</a></h6>
+<p class="text-muted small mb-1">{{ car.brand }} · {{ car.year }} · {{ car.car_type }}</p>
+{% with avg=car.average_rating %}{% if avg %}<div class="mb-1">{% for i in "12345" %}<i class="fa fa-star{% if forloop.counter > avg %}-o{% endif %} text-warning" style="font-size:11px;"></i>{% endfor %} <small class="text-muted">({{ car.review_count }})</small></div>{% endif %}{% endwith %}
+<div class="d-flex justify-content-between align-items-center mt-2"><h5 class="mb-0" style="color:#c8222a;">₹{{ car.price|floatformat:0 }}</h5><a href="{% url 'car_detail' car.pk %}" class="btn btn-sm button-theme">Details</a></div>
+<hr class="my-2">
+<div class="d-flex justify-content-between text-muted" style="font-size:11px;"><span><i class="fa fa-tachometer"></i> {{ car.mileage }}km</span><span><i class="fa fa-cog"></i> {{ car.transmission }}</span><span><i class="fa fa-leaf"></i> {{ car.fuel_type }}</span></div>
+</div></div></div>
+{% endfor %}
+</div>
+{% if cars.has_other_pages %}
+<nav class="mt-4"><ul class="pagination justify-content-center">
+{% if cars.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ cars.previous_page_number }}&sort={{ sort }}">&laquo;</a></li>{% endif %}
+{% for num in cars.paginator.page_range %}<li class="page-item {% if cars.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}&sort={{ sort }}">{{ num }}</a></li>{% endfor %}
+{% if cars.has_next %}<li class="page-item"><a class="page-link" href="?page={{ cars.next_page_number }}&sort={{ sort }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="text-center py-5"><i class="fa fa-search fa-4x text-muted mb-3 d-block"></i><h4 class="text-muted">No cars found</h4><a href="{% url 'car_list' %}" class="btn button-theme mt-2">Clear Filters</a></div>
+{% endif %}
+</div></div></div></div>
+
+<script>
+function toggleFav(pk, btn) {
+    fetch(`/cars/${pk}/favorite/`, {headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(r=>r.json()).then(data=>{
+        btn.querySelector('i').className = data.is_favorite ? 'fa fa-heart text-danger' : 'fa fa-heart text-muted';
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="sub-banner overview-bgi"><div class="container breadcrumb-area"><div class="breadcrumb-areas"><h1>Admin Dashboard</h1><ul class="breadcrumbs"><li><a href="{% url 'home' %}">Home</a></li><li class="active">Dashboard</li></ul></div></div></div>
+<div class="content-area-5"><div class="container">
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+<div class="col-md-3 col-6 mb-3">
+<div class="card shadow-sm text-center p-3" style="border-left:4px solid #c8222a;">
+<h2 class="font-weight-bold mb-0" style="color:#c8222a;">{{ total_cars }}</h2>
+<p class="text-muted mb-0 small">Total Cars</p>
+<small class="text-success">{{ available_cars }} Available</small>
+</div></div>
+<div class="col-md-3 col-6 mb-3">
+<div class="card shadow-sm text-center p-3" style="border-left:4px solid #28a745;">
+<h2 class="font-weight-bold mb-0 text-success">{{ total_users }}</h2>
+<p class="text-muted mb-0 small">Registered Users</p>
+</div></div>
+<div class="col-md-3 col-6 mb-3">
+<div class="card shadow-sm text-center p-3" style="border-left:4px solid #ffc107;">
+<h2 class="font-weight-bold mb-0 text-warning">{{ total_inquiries }}</h2>
+<p class="text-muted mb-0 small">Total Inquiries</p>
+<small class="text-danger">{{ open_inquiries }} Open</small>
+</div></div>
+<div class="col-md-3 col-6 mb-3">
+<div class="card shadow-sm text-center p-3" style="border-left:4px solid #17a2b8;">
+<h2 class="font-weight-bold mb-0 text-info">{{ total_contacts }}</h2>
+<p class="text-muted mb-0 small">Contact Messages</p>
+<small class="text-danger">{{ unread_contacts }} Unread</small>
+</div></div>
+<div class="col-md-3 col-6 mb-3">
+<div class="card shadow-sm text-center p-3" style="border-left:4px solid #6f42c1;">
+<h2 class="font-weight-bold mb-0" style="color:#6f42c1;">{{ total_reviews }}</h2>
+<p class="text-muted mb-0 small">Reviews</p>
+</div></div>
+<div class="col-md-3 col-6 mb-3">
+<div class="card shadow-sm text-center p-3" style="border-left:4px solid #e83e8c;">
+<h2 class="font-weight-bold mb-0" style="color:#e83e8c;">{{ total_favorites }}</h2>
+<p class="text-muted mb-0 small">Wishlist Saves</p>
+</div></div>
+</div>
+
+<div class="row">
+<!-- Brand Breakdown -->
+<div class="col-md-6 mb-4">
+<div class="card shadow-sm h-100">
+<div class="card-header" style="background:#c8222a;color:#fff;"><h6 class="mb-0"><i class="fa fa-bar-chart"></i> Cars by Brand</h6></div>
+<div class="card-body">
+{% for b in brand_stats %}
+<div class="mb-2">
+<div class="d-flex justify-content-between"><small>{{ b.brand }}</small><small><strong>{{ b.count }}</strong></small></div>
+<div class="progress" style="height:8px;"><div class="progress-bar" style="background:#c8222a;width:{% widthratio b.count total_cars 100 %}%"></div></div>
+</div>
+{% empty %}<p class="text-muted">No data yet.</p>{% endfor %}
+</div></div></div>
+
+<!-- Type Breakdown -->
+<div class="col-md-6 mb-4">
+<div class="card shadow-sm h-100">
+<div class="card-header" style="background:#333;color:#fff;"><h6 class="mb-0"><i class="fa fa-pie-chart"></i> Cars by Type</h6></div>
+<div class="card-body">
+{% for t in type_stats %}
+<div class="mb-2">
+<div class="d-flex justify-content-between"><small>{{ t.car_type }}</small><small><strong>{{ t.count }}</strong></small></div>
+<div class="progress" style="height:8px;"><div class="progress-bar bg-dark" style="width:{% widthratio t.count total_cars 100 %}%"></div></div>
+</div>
+{% empty %}<p class="text-muted">No data yet.</p>{% endfor %}
+</div></div></div>
+
+<!-- Most Favorited -->
+<div class="col-md-6 mb-4">
+<div class="card shadow-sm">
+<div class="card-header" style="background:#e83e8c;color:#fff;"><h6 class="mb-0"><i class="fa fa-heart"></i> Most Wishlisted</h6></div>
+<div class="card-body p-0">
+<table class="table table-sm mb-0">
+<thead class="thead-light"><tr><th>Car</th><th>Saves</th></tr></thead>
+<tbody>{% for c in popular_cars %}
+<tr><td><a href="{% url 'car_detail' c.pk %}">{{ c.title|truncatechars:30 }}</a></td><td><span class="badge badge-danger">{{ c.fav_count }}</span></td></tr>
+{% empty %}<tr><td colspan="2" class="text-muted p-3">No data yet.</td></tr>{% endfor %}
+</tbody></table>
+</div></div></div>
+
+<!-- Top Reviewed -->
+<div class="col-md-6 mb-4">
+<div class="card shadow-sm">
+<div class="card-header" style="background:#6f42c1;color:#fff;"><h6 class="mb-0"><i class="fa fa-star"></i> Top Reviewed</h6></div>
+<div class="card-body p-0">
+<table class="table table-sm mb-0">
+<thead class="thead-light"><tr><th>Car</th><th>Reviews</th><th>Avg</th></tr></thead>
+<tbody>{% for c in top_reviewed %}
+<tr><td><a href="{% url 'car_detail' c.pk %}">{{ c.title|truncatechars:25 }}</a></td>
+<td>{{ c.rev_count }}</td>
+<td>{% if c.avg_rating %}<span class="badge badge-warning">{{ c.avg_rating|floatformat:1 }}★</span>{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3" class="text-muted p-3">No data yet.</td></tr>{% endfor %}
+</tbody></table>
+</div></div></div>
+
+<!-- Recent Inquiries -->
+<div class="col-md-6 mb-4">
+<div class="card shadow-sm">
+<div class="card-header" style="background:#ffc107;"><h6 class="mb-0"><i class="fa fa-envelope"></i> Recent Inquiries</h6></div>
+<div class="card-body p-0">
+<table class="table table-sm mb-0">
+<thead class="thead-light"><tr><th>Name</th><th>Car</th><th>Type</th><th>Date</th></tr></thead>
+<tbody>{% for inq in recent_inquiries %}
+<tr><td>{{ inq.name }}</td><td>{{ inq.car.title|truncatechars:20 }}</td>
+<td><span class="badge badge-{% if inq.inquiry_type == 'test_drive' %}primary{% else %}secondary{% endif %}">{{ inq.get_inquiry_type_display }}</span></td>
+<td><small>{{ inq.created_date|date:"d M" }}</small></td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted p-3">No inquiries yet.</td></tr>{% endfor %}
+</tbody></table>
+</div></div></div>
+
+<!-- Recent Contacts -->
+<div class="col-md-6 mb-4">
+<div class="card shadow-sm">
+<div class="card-header" style="background:#17a2b8;color:#fff;"><h6 class="mb-0"><i class="fa fa-comments"></i> Recent Contacts</h6></div>
+<div class="card-body p-0">
+<table class="table table-sm mb-0">
+<thead class="thead-light"><tr><th>Name</th><th>Subject</th><th>Date</th></tr></thead>
+<tbody>{% for c in recent_contacts %}
+<tr><td>{{ c.name }}</td><td>{{ c.subject|truncatechars:25 }}</td>
+<td><small>{{ c.created_date|date:"d M" }}</small></td></tr>
+{% empty %}<tr><td colspan="3" class="text-muted p-3">No messages yet.</td></tr>{% endfor %}
+</tbody></table>
+</div></div></div>
+
+<!-- Quick Links -->
+<div class="col-12 mb-4">
+<div class="card shadow-sm">
+<div class="card-header"><h6 class="mb-0">Quick Actions</h6></div>
+<div class="card-body">
+<a href="/admin/myapp/car/add/" class="btn button-theme mr-2 mb-2"><i class="fa fa-plus"></i> Add Car</a>
+<a href="/admin/myapp/car/" class="btn btn-dark mr-2 mb-2"><i class="fa fa-list"></i> Manage Cars</a>
+<a href="/admin/myapp/inquiry/" class="btn btn-warning mr-2 mb-2"><i class="fa fa-envelope"></i> All Inquiries</a>
+<a href="/admin/myapp/contact/" class="btn btn-info text-white mr-2 mb-2"><i class="fa fa-comments"></i> All Contacts</a>
+<a href="/admin/auth/user/" class="btn btn-success mr-2 mb-2"><i class="fa fa-users"></i> Manage Users</a>
+<a href="/admin/myapp/review/" class="btn btn-secondary mr-2 mb-2"><i class="fa fa-star"></i> All Reviews</a>
+</div></div></div>
+
+</div></div></div>
+{% endblock %}

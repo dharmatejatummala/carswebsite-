@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% if messages %}
+<div class="container mt-3">{% for msg in messages %}<div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show">{{ msg }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>{% endfor %}</div>
+{% endif %}
+<div class="sub-banner overview-bgi"><div class="container breadcrumb-area"><div class="breadcrumb-areas"><h1>{{ car.title }}</h1><ul class="breadcrumbs"><li><a href="{% url 'home' %}">Home</a></li><li><a href="{% url 'car_list' %}">Cars</a></li><li class="active">{{ car.brand }} {{ car.model }}</li></ul></div></div></div>
+
+<div class="content-area-5"><div class="container">
+<div class="row">
+<!-- Left: Images + Details -->
+<div class="col-lg-8">
+
+<!-- Gallery -->
+<div class="mb-4">
+{% if car.featured_image %}
+<img src="{{ car.featured_image.url }}" alt="{{ car.title }}" class="w-100 rounded shadow" style="max-height:420px;object-fit:cover;" id="mainImg">
+{% else %}
+<div class="bg-light d-flex align-items-center justify-content-center rounded shadow" style="height:350px;"><i class="fa fa-car fa-5x text-muted"></i></div>
+{% endif %}
+{% if gallery %}
+<div class="mt-3 d-flex flex-wrap gap-2">
+{% for img in gallery %}
+<img src="{{ img.image.url }}" alt="{{ img.caption }}" class="rounded border gallery-thumb" style="width:80px;height:60px;object-fit:cover;cursor:pointer;" onclick="document.getElementById('mainImg').src='{{ img.image.url }}'">
+{% endfor %}
+</div>
+{% endif %}
+</div>
+
+<!-- Specs -->
+<div class="card shadow-sm mb-4">
+<div class="card-header" style="background:#c8222a;color:#fff;"><h5 class="mb-0"><i class="fa fa-info-circle"></i> Car Details</h5></div>
+<div class="card-body">
+<div class="row">
+<div class="col-md-6"><table class="table table-sm table-borderless mb-0">
+<tr><td class="text-muted">Brand</td><td><strong>{{ car.brand }}</strong></td></tr>
+<tr><td class="text-muted">Model</td><td><strong>{{ car.model }}</strong></td></tr>
+<tr><td class="text-muted">Year</td><td><strong>{{ car.year }}</strong></td></tr>
+<tr><td class="text-muted">Condition</td><td><strong>{{ car.condition }}</strong></td></tr>
+<tr><td class="text-muted">Car Type</td><td><strong>{{ car.car_type }}</strong></td></tr>
+<tr><td class="text-muted">Color</td><td><strong>{{ car.color|default:"N/A" }}</strong></td></tr>
+</table></div>
+<div class="col-md-6"><table class="table table-sm table-borderless mb-0">
+<tr><td class="text-muted">Fuel</td><td><strong>{{ car.fuel_type }}</strong></td></tr>
+<tr><td class="text-muted">Transmission</td><td><strong>{{ car.transmission }}</strong></td></tr>
+<tr><td class="text-muted">Mileage</td><td><strong>{{ car.mileage }} km</strong></td></tr>
+<tr><td class="text-muted">Engine</td><td><strong>{{ car.engine|default:"N/A" }}</strong></td></tr>
+<tr><td class="text-muted">Doors</td><td><strong>{{ car.doors }}</strong></td></tr>
+<tr><td class="text-muted">Seats</td><td><strong>{{ car.seats }}</strong></td></tr>
+</table></div>
+</div>
+{% if car.description %}
+<hr><h6>Description</h6><p class="text-muted">{{ car.description }}</p>
+{% endif %}
+</div></div>
+
+<!-- Reviews -->
+<div class="card shadow-sm mb-4">
+<div class="card-header" style="background:#333;color:#fff;"><h5 class="mb-0"><i class="fa fa-star"></i> Reviews & Ratings ({{ car.review_count }})</h5></div>
+<div class="card-body">
+{% if reviews %}
+{% for review in reviews %}
+<div class="border-bottom pb-3 mb-3">
+<div class="d-flex justify-content-between">
+<strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
+<small class="text-muted">{{ review.created_date|date:"d M Y" }}</small>
+</div>
+<div class="my-1">{% for i in "12345" %}<i class="fa fa-star{% if forloop.counter > review.rating %}-o{% endif %} text-warning"></i>{% endfor %}</div>
+<p class="mb-0 text-muted">{{ review.comment }}</p>
+</div>
+{% endfor %}
+{% else %}<p class="text-muted">No reviews yet. Be the first!</p>{% endif %}
+
+<!-- Review Form -->
+{% if user.is_authenticated and not user_reviewed %}
+<h6 class="mt-3">Leave a Review</h6>
+<form method="POST">{% csrf_token %}<input type="hidden" name="submit_review" value="1">
+<div class="form-group">
+<label>Rating</label><br>
+{% for choice in review_form.rating %}{{ choice.tag }} {{ choice.choice_label }}&nbsp;{% endfor %}
+</div>
+<div class="form-group"><label>Comment</label>{{ review_form.comment }}</div>
+<button type="submit" class="btn button-theme btn-sm">Submit Review</button>
+</form>
+{% elif not user.is_authenticated %}
+<p class="mt-3"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to leave a review.</p>
+{% else %}<p class="text-success mt-3"><i class="fa fa-check-circle"></i> You have already reviewed this car.</p>
+{% endif %}
+</div></div>
+
+</div><!-- end col-8 -->
+
+<!-- Right Sidebar -->
+<div class="col-lg-4">
+
+<!-- Price + Favorite -->
+<div class="card shadow mb-3">
+<div class="card-body text-center">
+<h2 style="color:#c8222a;">₹{{ car.price|floatformat:0 }}</h2>
+<p class="text-muted mb-2">{{ car.condition }} · {{ car.year }} · {{ car.location|default:"" }}</p>
+{% with avg=car.average_rating %}{% if avg %}
+<div class="mb-2">{% for i in "12345" %}<i class="fa fa-star{% if forloop.counter > avg %}-o{% endif %} text-warning"></i>{% endfor %} <strong>{{ avg }}/5</strong></div>
+{% endif %}{% endwith %}
+{% if user.is_authenticated %}
+<button id="favBtn" onclick="toggleFav({{ car.pk }})" class="btn btn-block {% if is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %} mb-2">
+<i class="fa fa-heart"></i> {% if is_favorite %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}
+</button>
+{% else %}
+<a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-block btn-outline-danger mb-2"><i class="fa fa-heart"></i> Add to Wishlist</a>
+{% endif %}
+</div></div>
+
+<!-- Inquiry / Test Drive -->
+<div class="card shadow mb-3">
+<div class="card-header" style="background:#c8222a;color:#fff;"><h6 class="mb-0"><i class="fa fa-envelope"></i> Inquiry / Test Drive</h6></div>
+<div class="card-body">
+<form method="POST">{% csrf_token %}<input type="hidden" name="submit_inquiry" value="1">
+<div class="form-group"><label class="small">Your Name</label>{{ inquiry_form.name }}</div>
+<div class="form-group"><label class="small">Email</label>{{ inquiry_form.email }}</div>
+<div class="form-group"><label class="small">Phone</label>{{ inquiry_form.phone }}</div>
+<div class="form-group"><label class="small">Inquiry Type</label>{{ inquiry_form.inquiry_type }}</div>
+<div class="form-group"><label class="small">Preferred Date (Test Drive)</label>{{ inquiry_form.preferred_date }}</div>
+<div class="form-group"><label class="small">Message</label>{{ inquiry_form.message }}</div>
+<button type="submit" class="btn btn-block button-theme btn-sm"><i class="fa fa-paper-plane"></i> Send Inquiry</button>
+</form>
+</div></div>
+
+<!-- Related Cars -->
+{% if related_cars %}
+<div class="card shadow">
+<div class="card-header"><h6 class="mb-0">Similar Cars</h6></div>
+<div class="card-body p-2">
+{% for rc in related_cars %}
+<a href="{% url 'car_detail' rc.pk %}" class="d-flex align-items-center text-dark text-decoration-none border-bottom py-2">
+{% if rc.featured_image %}<img src="{{ rc.featured_image.url }}" style="width:60px;height:45px;object-fit:cover;border-radius:4px;" class="mr-2">{% else %}<div class="bg-light d-flex align-items-center justify-content-center mr-2" style="width:60px;height:45px;border-radius:4px;"><i class="fa fa-car text-muted"></i></div>{% endif %}
+<div><small class="font-weight-bold d-block">{{ rc.title }}</small><small style="color:#c8222a;">₹{{ rc.price|floatformat:0 }}</small></div>
+</a>
+{% endfor %}
+</div></div>
+{% endif %}
+
+</div><!-- end col-4 -->
+</div><!-- end row -->
+</div></div>
+
+<script>
+function toggleFav(pk) {
+    fetch(`/cars/${pk}/favorite/`, {headers:{'X-Requested-With':'XMLHttpRequest'}})
+    .then(r=>r.json()).then(data=>{
+        const btn = document.getElementById('favBtn');
+        btn.className = data.is_favorite ? 'btn btn-block btn-danger mb-2' : 'btn btn-block btn-outline-danger mb-2';
+        btn.innerHTML = `<i class="fa fa-heart"></i> ${data.is_favorite ? 'Remove from Wishlist' : 'Add to Wishlist'}`;
+    });
+}
+// Style inquiry form fields
+document.querySelectorAll('#id_name,#id_email,#id_phone,#id_inquiry_type,#id_preferred_date,#id_message').forEach(el=>{
+    el.classList.add('form-control','form-control-sm');
+});
+document.getElementById('id_message') && (document.getElementById('id_message').style.height = '80px');
+</script>
+{% endblock %}
